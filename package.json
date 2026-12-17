@@ -17,6 +17,8 @@
     "build:docs": "pnpm --filter steam-game-idler-docs build",
     "build:all": "pnpm build && pnpm build:docs",
     "build:libs": "node scripts/build-libs.mjs",
+    "cli": "node cli/sgi-cli.mjs",
+    "test:cli": "node --test \"cli/test/*.test.mjs\"",
     "start": "next start",
     "start:docs": "pnpm --filter steam-game-idler-docs start",
     "lint": "eslint .",

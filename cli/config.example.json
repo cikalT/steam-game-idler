@@ -1,0 +1,7 @@
+{
+  "username": "username_steam_kamu",
+  "password": "password_steam_kamu",
+  "loginMethod": "password",
+  "steamGuard": "app",
+  "appIds": [570, 440]
+}
