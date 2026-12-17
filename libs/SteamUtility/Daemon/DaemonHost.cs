@@ -184,7 +184,8 @@ namespace SteamUtility.Daemon
                         await _authFlow.LoginWithCredentialsAsync(
                             request.Id,
                             request.User ?? "",
-                            request.PassB64 ?? ""
+                            request.PassB64 ?? "",
+                            request.PreferGuardCode == true
                         );
                         break;
 

@@ -42,5 +42,11 @@ namespace SteamUtility.Daemon.Ipc
         // candidate list, so agent mode can match CLI mode's "games only" scope. See
         // OwnershipManager.GetOwnedGamesAsync.
         public bool? GamesOnly { get; set; }
+
+        // `login` only - when true, an account with the Steam Mobile Authenticator is asked for its
+        // code instead of an approval in the app (see AuthFlow's IpcAuthenticator). Sent by the
+        // terminal idler (cli/) when its config asks for code entry; the desktop app never sends
+        // it, so it keeps the approval prompt.
+        public bool? PreferGuardCode { get; set; }
     }
 }

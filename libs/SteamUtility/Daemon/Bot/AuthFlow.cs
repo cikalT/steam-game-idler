@@ -44,7 +44,8 @@ namespace SteamUtility.Daemon.Bot
         public async Task LoginWithCredentialsAsync(
             string? requestId,
             string username,
-            string passwordBase64
+            string passwordBase64,
+            bool preferGuardCode = false
         )
         {
             _pendingLoginRequestId = requestId;
@@ -79,7 +80,7 @@ namespace SteamUtility.Daemon.Bot
                                 EAuthTokenPlatformType.k_EAuthTokenPlatformType_SteamClient,
                             ClientOSType = EOSType.Win11,
                             DeviceFriendlyName = DeviceFriendlyName,
-                            Authenticator = new IpcAuthenticator(this),
+                            Authenticator = new IpcAuthenticator(this, preferGuardCode),
                         }
                     );
 
@@ -401,10 +402,12 @@ namespace SteamUtility.Daemon.Bot
         private sealed class IpcAuthenticator : IAuthenticator
         {
             private readonly AuthFlow _owner;
+            private readonly bool _preferGuardCode;
 
-            public IpcAuthenticator(AuthFlow owner)
+            public IpcAuthenticator(AuthFlow owner, bool preferGuardCode)
             {
                 _owner = owner;
+                _preferGuardCode = preferGuardCode;
             }
 
             public Task<string> GetDeviceCodeAsync(bool previousCodeWasIncorrect) =>
@@ -413,8 +416,16 @@ namespace SteamUtility.Daemon.Bot
             public Task<string> GetEmailCodeAsync(string email, bool previousCodeWasIncorrect) =>
                 _owner.WaitForGuardCodeAsync("email", email);
 
+            // True makes SteamKit2 wait for an approval in the Steam Mobile app; false makes it fall
+            // back to the next confirmation Steam allows, which for a Steam Mobile Authenticator
+            // account is the code from that app (GetDeviceCodeAsync above).
             public Task<bool> AcceptDeviceConfirmationAsync()
             {
+                if (_preferGuardCode)
+                {
+                    return Task.FromResult(false);
+                }
+
                 _owner.NotifyGuardConfirmationNeeded();
                 return Task.FromResult(true);
             }
